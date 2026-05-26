@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI PROTOKOL | WORKSHOP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root { --magenta: #E20074; }
+
+    #matrix-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(50px) saturate(200%);
+      -webkit-backdrop-filter: blur(50px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 35px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .accent-text { color: var(--magenta); }
+
+    .step-content { display: none; }
+
+    .step-content.step-active,
+    .step-active {
+      display: block;
+      animation: appleFade 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes appleFade {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.98);
+        filter: blur(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    details summary::-webkit-details-marker { display: none; }
+
+    .instruction-box {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      padding: 1.5rem;
+      border-left: 3px solid var(--magenta);
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .btn-primary {
+      background: #fff;
+      color: #000;
+      padding: 18px 48px;
+      border-radius: 50px;
+      font-weight: 700;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .btn-primary:hover {
+      background: var(--magenta);
+      color: #fff;
+      transform: scale(1.03);
+      box-shadow: 0 10px 30px rgba(226, 0, 116, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(226,0,116,0.18);
+      border-color: rgba(226,0,116,0.45);
+    }
+
+    input,
+    textarea {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 18px;
+      color: #fff !important;
+      padding: 16px;
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--magenta) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .typewriter-cursor::after {
+      content: '|';
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .arsenal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .arsenal-grid { grid-template-columns: 1fr; }
+      .liquid-glass { border-radius: 26px; }
+      main { padding-top: 9rem !important; }
+      nav { padding: 1.2rem !important; }
+      .btn-primary { width: 100%; padding-left: 24px; padding-right: 24px; }
+    }
+
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+
+  <canvas id="matrix-canvas"></canvas>
+
+  <nav class="fixed top-0 w-full z-50 p-8 flex justify-between items-center bg-black/30 backdrop-blur-xl border-b border-white/5">
+    <div class="font-bold tracking-tighter text-xl">AI <span class="accent-text">PROTOKOL</span></div>
+    <div id="step-label" class="text-[10px] uppercase tracking-[0.5em] opacity-40 font-black">START</div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto pt-44 pb-44 px-6">
+
+    <section id="s0" class="step-active">
+      <div class="liquid-glass p-16 text-center">
+        <h1 class="text-6xl font-bold mb-8 tracking-tighter leading-tight">AI Workshop.</h1>
+        <p class="text-xl text-white/50 leading-relaxed mb-12">
+          Cílem školení je odbourat obavy z využívání umělé inteligence a ukázat, že její používání může být jednoduché, přínosné a dostupné pro každého.
+        </p>
+        <button onclick="nav(1)" class="btn-primary uppercase tracking-widest text-xs">Vstoupit do Protokolu</button>
+      </div>
+    </section>
+
+    <section id="s1" class="step-content">
+      <div class="liquid-glass p-10">
+        <h2 class="text-4xl font-bold tracking-tight mb-10">Blok 1: Sundání masky</h2>
+        <div class="space-y-4">
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold flex justify-between uppercase text-xs tracking-widest">1) Analogová AI - Hra s papírky <span class="accent-text">↓</span></summary>
+            <div class="instruction-box"><strong>Zadání:</strong> Skupiny píší na post-it: 1. Podstatné jméno, 2. Sloveso, 3. Přídavné jméno.<br><strong>Pointa:</strong> AI doplňuje slova na základě statistiky. Ukážeme si, že „myslí“ mechanicky.</div>
+          </details>
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold flex justify-between uppercase text-xs tracking-widest">2) Lhář v přímém přenosu <span class="accent-text">↓</span></summary>
+            <div class="instruction-box"><strong>Zadání:</strong> Zeptejte se na nesmysl, například MS v hokeji 1923 v Praze.<br><strong>Pointa:</strong> AI začne sebejistě lhát. Vy máte mozek, ona jen rychlost.</div>
+          </details>
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold flex justify-between uppercase text-xs tracking-widest">3) AI jako chameleon 🦎 <span class="accent-text">↓</span></summary>
+            <div class="instruction-box"><strong>Zadání:</strong> Nechte AI přepsat nudný e-mail do stylu piráta, babičky nebo rappera.<br><strong>Pointa:</strong> AI není robot, je to hravý nástroj, který se přizpůsobí kontextu.</div>
+          </details>
+        </div>
+        <div class="flex gap-4 mt-12"><button onclick="nav(0)" class="btn-secondary uppercase text-xs tracking-widest">← Zpět</button><button onclick="nav(2)" class="btn-primary uppercase text-xs tracking-widest flex-1">Blok 2: Praktické úkoly</button></div>
+      </div>
+    </section>
+
+    <section id="s2" class="step-content">
+      <div class="liquid-glass p-10">
+        <h2 class="text-4xl font-bold tracking-tight mb-10">Blok 2: Drtič nudy</h2>
+        <div class="space-y-4">
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Rentgenové vidění <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Zkopíruj tento text a zadej ho AI s promptem níže:</strong><br><br>
+              <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:1rem;font-size:0.8rem;line-height:1.7;color:rgba(255,255,255,0.55);margin-bottom:1rem;">
+                <strong style="color:rgba(255,255,255,0.7);">Obchodní podmínky – MobilNet s.r.o. (výňatek)</strong><br><br>
+                3.4 Smlouva se automaticky obnovuje na další 24měsíční období, pokud ji zákazník písemně nevypoví nejpozději 60 dní před uplynutím stávajícího závazku. Výpověď musí být zaslána doporučeným dopisem na adresu sídla společnosti.<br><br>
+                5.1 Poskytovatel je oprávněn jednostranně změnit ceny služeb. O změně informuje zákazníka zveřejněním na webových stránkách společnosti nejméně 30 dní předem. Pokračování v užívání služby po tomto datu se považuje za souhlas se změnou cen.<br><br>
+                7.2 Zákazník souhlasí s tím, že jeho kontaktní a behaviorální data mohou být sdílena s obchodními partnery skupiny MobilNet za účelem cíleného marketingu. Odhlášení je možné písemnou žádostí zaslanou na DPO@mobilnet.cz, přičemž zpracování žádosti může trvat až 90 dní.<br><br>
+                9.1 V případě předčasného ukončení smlouvy ze strany zákazníka je zákazník povinen uhradit smluvní pokutu ve výši zbývajících měsíčních poplatků až do konce smluvního období, maximálně však 12 měsíčních paušálů.<br><br>
+                11.3 Poskytovatel neručí za přerušení služby způsobené okolnostmi mimo jeho přímou kontrolu, včetně, ale nikoli výhradně, výpadků napájení, kybernetických útoků, rozhodnutí regulátora nebo vyšší moci. V těchto případech zákazníkovi nevzniká nárok na slevu ani náhradu.
+              </div>
+              <strong>Prompt:</strong> „Najdi v tomto textu 3 největší rizika pro mě jako koncového uživatele."
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Univerzální překladač <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;opacity:0.4;margin-bottom:8px;">Odpověď firmy, kterou jste dostali:</div>
+              <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:1rem;font-size:0.85rem;line-height:1.7;color:rgba(255,255,255,0.75);margin-bottom:1.2rem;white-space:pre-wrap;">Dobrý den,
+
+děkujeme za vaši zprávu. Po prověření vaší objednávky jsme zjistili, že od data prodeje uplynuly 4 měsíce. Naše záruční lhůta na tento typ závady činí 3 měsíce.
+
+Vaši reklamaci proto nemůžeme uznat.
+
+S pozdravem,
+Zákaznická péče</div>
+
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;opacity:0.4;margin-bottom:4px;">Váš prompt pro AI:</div>
+              <div style="background:rgba(226,0,116,0.08);border:1px solid rgba(226,0,116,0.2);border-radius:12px;padding:1rem;font-size:0.85rem;line-height:1.7;color:rgba(255,255,255,0.7);margin-bottom:1.2rem;font-style:italic;">„Dostal jsem zamítnutí reklamace notebooku za 30 000 Kč. Jsem naštvaný, ale nechci působit hystericky. Napiš odpověď, která je slušná, ale důrazná – chci trvat na svém a naznačit, že vím o svých právech jako spotřebitel."</div>
+
+              <button onclick="generateEmail()" id="genBtn" style="background:#fff;color:#000;padding:12px 28px;border-radius:50px;font-weight:700;cursor:pointer;width:100%;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;border:none;">⚡ Zobrazit odpověď od AI</button>
+
+              <div id="emailLoading" style="display:none;margin-top:1.5rem;text-align:center;font-size:0.85rem;opacity:0.5;">
+                <span class="typewriter-cursor">AI generuje</span>
+              </div>
+
+              <div id="emailResult" style="display:none;margin-top:1.5rem;">
+                <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;opacity:0.4;margin-bottom:8px;">Odpověď vygenerovaná AI:</div>
+                <div id="calmReply" style="background:rgba(255,255,255,0.05);border-radius:12px;padding:1rem;font-size:0.85rem;line-height:1.7;white-space:pre-wrap;color:#E20074;margin-bottom:1rem;"></div>
+                <div style="font-size:0.75rem;opacity:0.45;line-height:1.6;">💡 <em>Pointa: AI funguje jako emocionální filtr. Vztek přeložila do slov, která zabírají.</em></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Kreativní kuchař <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">Zadání: „Mám v lednici hořčici, starý chleba a párek. Vymysli vtipný název a recept do 10 minut.“</div>
+          </details>
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Vysvětlovač <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">Zadání: „Vysvětli mi pojem inflace, jako by mi bylo 10 let a miloval jsem Lego.“</div>
+          </details>
+        </div>
+        <div class="flex gap-4 mt-12"><button onclick="nav(1)" class="btn-secondary uppercase text-xs tracking-widest">← Zpět</button><button onclick="nav(3)" class="btn-primary uppercase text-xs tracking-widest flex-1">Blok 3: Sandwich Metoda</button></div>
+      </div>
+    </section>
+
+    <section id="s3" class="step-content">
+      <div class="liquid-glass p-10">
+        <h2 class="text-4xl font-bold tracking-tight mb-8">Blok 3: Sandwich Prompt</h2>
+
+        <details class="liquid-glass p-6 mb-8" open>
+          <summary class="font-bold uppercase text-[10px] tracking-[0.3em] accent-text">Zadání a metodika ↓</summary>
+          <div class="instruction-box">
+            <strong>Metodika Sandwich:</strong><br>
+            1. <strong>ROLE</strong> — Kdo má AI být?<br>
+            2. <strong>ÚKOL</strong> — Co přesně má udělat?<br>
+            3. <strong>VÝSTUP</strong> — Jak má výsledek vypadat?<br><br>
+            <em>Zapište si své vrstvy a vygenerujte hotový prompt.</em>
+          </div>
+        </details>
+
+        <div class="space-y-4 mb-10">
+          <input type="text" placeholder="Role: Jsi zedník..." id="p1" oninput="updateSandwich()">
+          <input type="text" placeholder="Úkol: Vytvoř mi návrh, jak efektivně betonovat 20m vysokou zeď..." id="p2" oninput="updateSandwich()">
+          <input type="text" placeholder="Výstup: Odrážky, stručně, prakticky..." id="p3" oninput="updateSandwich()">
+        </div>
+
+        <div class="liquid-glass p-8 bg-white/[0.04] relative border-dashed border-white/20">
+          <span class="absolute -top-3 left-6 bg-black px-2 text-[10px] uppercase tracking-widest opacity-40">Váš hotový Sandwich:</span>
+          <p id="finalPrompt" class="text-sm italic opacity-80 min-h-[60px] leading-relaxed"><strong class="accent-text">Role:</strong> Jsi zedník.<br><br><strong class="accent-text">Úkol:</strong> Vytvoř mi návrh, jak efektivně betonovat 20m vysokou zeď.<br><br><strong class="accent-text">Výstup:</strong> Výstup strukturovaně v odrážkách.</p>
+          <button onclick="copyPrompt()" id="copyBtn" class="mt-6 w-full py-3 rounded-xl border border-white/10 hover:bg-white/10 transition-all text-[10px] uppercase font-bold tracking-widest">
+            📋 Zkopírovat pro ChatGPT
+          </button>
+          <p class="mt-3 text-center text-[11px] opacity-40 leading-relaxed">Otevřete <strong>claude.ai</strong> nebo <strong>chatgpt.com</strong>, vložte text a stiskněte Enter.</p>
+        </div>
+
+        <div class="flex gap-4 mt-12"><button onclick="nav(2)" class="btn-secondary uppercase text-xs tracking-widest">← Zpět</button><button onclick="nav(4)" class="btn-primary uppercase text-xs tracking-widest flex-1">Blok 4: Generátor obrazu</button></div>
+      </div>
+    </section>
+
+    <section id="s4" class="step-content">
+      <div class="liquid-glass p-10">
+        <h2 class="text-4xl font-bold tracking-tight mb-2">Blok 4: Generátor obrazu</h2>
+        <p class="text-white/50 mb-8 leading-relaxed">Vyber motiv, doplň detaily a zkopíruj prompt do <strong>Midjourney</strong>, <strong>DALL-E</strong> nebo <strong>Imagine</strong>.</p>
+
+        <div class="space-y-4 mb-6">
+          <div>
+            <label class="text-[10px] uppercase tracking-widest opacity-40 mb-2 block">1. Vyber motiv</label>
+            <select id="imgMotiv" onchange="updateImagePrompt()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:18px;color:#fff;padding:16px;width:100%;outline:none;font-size:0.95rem;cursor:pointer;">
+              <option value="">— vyber motiv —</option>
+              <option value="Leták na zahradní slavnost">🎉 Leták na zahradní slavnost</option>
+              <option value="Portrét mě v práci jako superhrdina">🦸 Já jako superhrdina v práci</option>
+              <option value="Ideální pracovní místo snů">💻 Moje ideální pracovní místo</option>
+              <option value="Retro plakát na firemní akci">🎬 Retro plakát na firemní akci</option>
+              <option value="Pohádková krajina kde bych chtěl být na dovolené">🏝️ Pohádková dovolená snů</option>
+              <option value="Ilustrace mého oblíbeného jídla jako fine dining">🍽️ Moje oblíbené jídlo jako fine dining</option>
+              <option value="Futuristické město za 100 let">🏙️ Město za 100 let</option>
+              <option value="Portrét mého mazlíčka jako královský portrét">🐾 Mazlíček jako královský portrét</option>
+              <option value="Motivační plakát s mým oblíbeným citátem">✨ Motivační plakát s citátem</option>
+              <option value="Pohlednice z místa kde jsem vyrostl">📮 Pohlednice z místa kde jsem vyrostl</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-[10px] uppercase tracking-widest opacity-40 mb-2 block">2. Doplň detaily <span class="opacity-60">(volitelné)</span></label>
+            <input type="text" id="imgDetail" oninput="updateImagePrompt()" placeholder="např. letní odpoledne, teplé barvy, veselá nálada...">
+          </div>
+
+          <div>
+            <label class="text-[10px] uppercase tracking-widest opacity-40 mb-2 block">3. Styl</label>
+            <select id="imgStyl" onchange="updateImagePrompt()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:18px;color:#fff;padding:16px;width:100%;outline:none;font-size:0.95rem;cursor:pointer;">
+              <option value="realistická fotografie">📷 Realistická fotografie</option>
+              <option value="digitální ilustrace">🎨 Digitální ilustrace</option>
+              <option value="akvarel">🖌️ Akvarel</option>
+              <option value="retro plakát">📽️ Retro plakát</option>
+              <option value="3D render">🧊 3D render</option>
+              <option value="anime styl">⛩️ Anime styl</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="liquid-glass p-6 bg-white/[0.04] relative border-dashed border-white/20 mb-6">
+          <span class="absolute -top-3 left-6 bg-black px-2 text-[10px] uppercase tracking-widest opacity-40">Váš hotový prompt:</span>
+          <p id="imagePrompt" class="text-sm italic opacity-60 min-h-[50px] leading-relaxed">Nejdříve vyber motiv výše...</p>
+          <button onclick="copyImagePrompt()" id="imgCopyBtn" class="mt-6 w-full py-3 rounded-xl border border-white/10 hover:bg-white/10 transition-all text-[10px] uppercase font-bold tracking-widest">
+            📋 Zkopírovat prompt
+          </button>
+          <p class="mt-3 text-center text-[11px] opacity-40 leading-relaxed">Vložte do <strong>Midjourney</strong>, <strong>DALL-E</strong> (ChatGPT) nebo <strong>Imagine</strong> a stiskněte Enter.</p>
+        </div>
+
+        <div class="flex gap-4 mt-8"><button onclick="nav(3)" class="btn-secondary uppercase text-xs tracking-widest">← Zpět</button><button onclick="nav(45)" class="btn-primary uppercase text-xs tracking-widest flex-1">Pokračovat do AI Arsenalu 🚀</button></div>
+      </div>
+    </section>
+
+    <section id="s45" class="step-content">
+      <div class="liquid-glass p-10">
+        <div class="mb-10">
+          <p class="text-[10px] uppercase tracking-[0.5em] opacity-30 mb-4">Bonusová sekce</p>
+          <h2 class="text-5xl font-bold tracking-tight mb-4">AI Arsenal</h2>
+          <p class="text-white/50 leading-relaxed">
+            Konkrétní situace, kde AI pomáhá hned. Žádná teorie, žádné techno-kázání. Prostě vyber oblast, otevři příklad a zkus prompt.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Analýza obrazu <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Nutriční tabulky:</strong> Vyfoť obal potraviny a nech AI vysvětlit, co je dobré, špatné a na co si dát pozor.<br><br>
+              <strong>Interiérový poradce:</strong><br>
+              „Podívej se na fotku mého obýváku. Navrhni, jak ho předělat moderněji a útulněji, ale zachovej pohovku.“<br><br>
+              <strong>Matematický kouč:</strong><br>
+              „Tady je vyfocený příklad i postup řešení. Procvičuj mě v této technice. Nedávej mi hned výsledek, veď mě otázkami.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Právo a vyjednávání <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Prvotní právní podklady:</strong> AI pomůže sepsat strukturu, otázky a přehled argumentů před konzultací s právníkem. Nenahrazuje právníka. Bohužel. To by bylo moc levné.<br><br>
+              <strong>Reklamace asertivně:</strong><br>
+              „Napiš mi asertivní, slušný a pevný e-mail k reklamaci. Chci působit věcně, ale nenechat se odbýt.“<br><br>
+              <strong>Kouč pro vyjednávání:</strong><br>
+              „Budu žádat o zvýšení platu. Dávej mi otázky jako kouč, abych si připravil silné argumenty.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Informace a učení <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Povídání o knize:</strong><br>
+              „Pojďme si povídat o knize [název]. Ptej se mě na názor, pomoz mi pochopit hlavní myšlenky a upozorni mě na souvislosti.“<br><br>
+              <strong>Učení pomocí nápověd:</strong><br>
+              „Vysvětli mi toto téma, ale nedávej mi hned odpovědi. Dávej mi nápovědy a pokládej otázky, abych na to přišel sám.“<br><br>
+              <strong>Ďáblův advokát:</strong><br>
+              „Hraj mého oponenta. Najdi slabiny v mém argumentu a předlož mi tři protiargumenty. Jak bych uspěl u zákazníka s tímto návrhem: [doplň návrh]?“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Kariéra a profesní růst <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Příprava na hodnocení:</strong><br>
+              „Pomoz mi sepsat strukturovaný dokument pro vedoucího, který jasně argumentuje, proč si zasloužím zvýšení platu o 10 %. Ptej se mě na doplňující otázky.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Kreativní psaní a copywriting <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Neodolatelné titulky:</strong><br>
+              „Mám článek o tom, jak ušetřit za elektřinu. Napiš mi 10 titulků: 3 kontroverzní, 3 postavené na FOMO, 3 užitečné a 1 vtipný. Maximalizuj míru prokliku.“<br><br>
+              <strong>Recyklace obsahu:</strong><br>
+              „Z tohoto textu vytvoř 3 krátké příspěvky na X, jeden scénář pro 60sekundové Reels a osnovu newsletteru.“<br><br>
+              <strong>Korektor a učesání textu:</strong><br>
+              „Najdi v tomhle textu klišé, pasivní rody a zbytečná slova. Zkrať text o 20 %, aniž ztratí význam. Udělej ho údernější.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Finance a rozpočet <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Analýza výdajů:</strong><br>
+              „Zanalyzuj moje výdaje za minulý měsíc. Rozděl je do kategorií. Kolik procent z celkových výdajů tvoří zbytečnosti?“<br><br>
+              <strong>Hlídač financí:</strong><br>
+              „Chci si koupit nový iPhone za 30 000 Kč. Můj čistý měsíční příjem je 45 000 Kč a po všech platbách mi zbývá 5 000 Kč. Vypočítej, kolik hodin musím pracovat čistě jen na tenhle telefon.“<br><br>
+              <strong>Vyjednávací skript:</strong><br>
+              „Chci zavolat operátorovi a požádat o slevu, protože konkurence je levnější. Napiš mi přesný scénář, co říct, jak argumentovat a jak reagovat, když řeknou, že to nejde.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Domácnost <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Průšvih:</strong><br>
+              „Jak vyčistit skvrnu od červeného vína s věcmi, které mám právě doma?“<br><br>
+              <strong>Udělám si sám:</strong><br>
+              „Než zavolám řemeslníka: jak opravit kapající kohoutek v jednopákové baterii? Vysvětli mi to krok za krokem. Přikládám fotku.“<br><br>
+              <strong>Zahradník:</strong><br>
+              „Mám tuto kytku, zalévám ji [xkrát týdně] a žloutne. Podívej se na fotku a řekni, co může být špatně.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Jídlo a zdraví <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Kuchař ze zbytků:</strong><br>
+              „Na fotce jsou ingredience, které mám doma. Co z nich můžu uvařit?“<br><br>
+              <strong>Osobní dietolog:</strong><br>
+              „Vytvoř mi jídelníček na týden podle tohoto kontextu: [cíle, omezení, preference, zpráva od lékaře].“<br><br>
+              <strong>Párování jídla s vínem:</strong><br>
+              „Doporuč víno ke konkrétnímu jídlu a navrhni jednoduchou domácí degustaci.“<br><br>
+              <strong>Trénink:</strong><br>
+              „Vytvoř mi intenzivní kruháč na 20 minut jen s vahou vlastního těla a s věcmi, které mám doma. Bolí mě koleno, uprav cviky bezpečně.“<br><br>
+              <strong>Spánkový konzultant:</strong><br>
+              „Usínám ve 23:00, budím se ve 3:00 a ráno jsem jako mrtvola. Doptej se mě na otázky, abys mi mohl dát dobrou radu.“
+            </div>
+          </details>
+
+          <details class="liquid-glass p-6">
+            <summary class="font-semibold uppercase text-xs tracking-widest flex justify-between">Organizace a plánování <span class="accent-text">↓</span></summary>
+            <div class="instruction-box">
+              <strong>Cestovní agent bez provize:</strong><br>
+              „Jedu na 5 dní do Říma. Máme rádi jídlo a historii, nemáme rádi davy turistů. Dej nám tipy na street food, restaurace a ověř aktuální otevírací dobu na internetu.“<br><br>
+              <strong>Párty:</strong><br>
+              „Plánuji narozeninovou párty pro 12 dospělých a 5 dětí. Navrhni 5 aktivit, které fungují i pro introverty, nevyžadují speciální vybavení a děti je budou milovat.“<br><br>
+              <strong>Dárkový poradce:</strong><br>
+              „Potřebuji dárek pro tchýni, která miluje vaření, je náročná, všechno už má a rozpočet je 2000 Kč. Dej mi 5 netradičních tipů.“<br><br>
+              <strong>Lokální dobrodruh:</strong><br>
+              „Jsem v Brně. Najdi mi 3 zajímavá místa v okruhu 30 km, která budou děti milovat. Ke každému místu vygeneruj krátkou pohádku.“
+            </div>
+          </details>
+
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 mt-12">
+          <button onclick="nav(4)" class="btn-secondary uppercase text-xs tracking-widest">← Zpět</button>
+          <button onclick="nav(5)" class="btn-primary uppercase text-xs tracking-widest flex-1">Dokončit workshop</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="s5" class="step-content">
+      <div class="liquid-glass p-12 text-center">
+        <h1 class="text-6xl font-bold mb-12 tracking-tighter uppercase">Díky za pozornost.</h1>
+
+        <div class="liquid-glass p-10 mb-12 bg-white/[0.01] border-white/5">
+          <h4 class="text-[10px] uppercase tracking-[0.4em] opacity-40 mb-6">Kalkulačka svobody</h4>
+          <p class="text-xs opacity-50 mb-6 uppercase tracking-widest">Kolik hodin týdně vám AI ušetří?</p>
+          <input type="number" id="hIn" oninput="calc()" class="text-center text-7xl font-bold w-44 mb-6 bg-transparent accent-text border-none outline-none" placeholder="0">
+          <div class="text-xl font-light">Ročně získáte <span id="res" class="accent-text font-black text-3xl">0</span> dní života zpět.</div>
+        </div>
+
+        <div class="text-left space-y-8 text-white/60 mb-20 border-l border-white/10 pl-8 leading-relaxed">
+          <p>• AI není strašák, ale <strong>prodloužená ruka</strong> vaší kreativity.</p>
+          <p>• Nechtějte po ní pravdu, chtějte po ní <strong>výkon a čas</strong>.</p>
+          <p class="accent-text font-bold text-xl uppercase tracking-tighter">Ukotvení: Člověk vyhrává v momentě, kdy AI přenechá rutinu.</p>
+        </div>
+
+        <div class="bg-black/40 p-8 rounded-3xl border border-white/5 mb-16 shadow-inner">
+          <div id="authorMsg" class="text-sm font-mono opacity-80 text-left min-h-[60px] typewriter-cursor leading-relaxed"></div>
+        </div>
+
+        <div class="pt-10 border-t border-white/5 opacity-20 text-[10px] uppercase tracking-[0.5em]">
+          Protokol Ukončen. Jirka Vlasák 2026.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Matrix Canvas
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resCanvas);
+    resCanvas();
+
+    let drops = Array(Math.floor(canvas.width / 16)).fill(1);
+
+    window.addEventListener('resize', () => {
+      drops = Array(Math.floor(canvas.width / 16)).fill(1);
+    });
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0,0,0,0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#E20074';
+      ctx.font = '15px monospace';
+
+      drops.forEach((y, i) => {
+        ctx.fillText(Math.floor(Math.random() * 2), i * 16, y * 16);
+        if (y * 16 > canvas.height && Math.random() > 0.98) drops[i] = 0;
+        drops[i]++;
+      });
+    }
+
+    setInterval(drawMatrix, 50);
+
+    // Navigation
+    function nav(step) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('step-active'));
+      document.getElementById('s0').style.display = 'none';
+      document.getElementById('s' + step).classList.add('step-active');
+
+      const labels = {
+        0: 'START',
+        1: 'BLOK 1',
+        2: 'BLOK 2',
+        3: 'BLOK 3',
+        4: 'BLOK 4',
+        45: 'AI ARSENAL',
+        5: 'FINÁLE'
+      };
+
+      document.getElementById('step-label').innerText = labels[step] || ('BLOK ' + step);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (step === 5) startTypewriter();
+    }
+
+    // Sandwich Logic
+    function updateSandwich() {
+      const r = document.getElementById('p1').value.trim();
+      const u = document.getElementById('p2').value.trim();
+      const s = document.getElementById('p3').value.trim();
+      const target = document.getElementById('finalPrompt');
+
+      if (!r && !u && !s) {
+        target.innerText = 'Zatím prázdno... začněte psát výše.';
+        return;
+      }
+
+      const role = r || 'Jsi zedník.';
+      const ukol = u || 'Vytvoř mi návrh, jak efektivně betonovat 20m vysokou zeď.';
+      const vystup = s || 'Výstup strukturovaně v odrážkách.';
+
+      target.innerHTML = `
+        <strong class="accent-text">Role:</strong> ${escapeHTML(role)}<br><br>
+        <strong class="accent-text">Úkol:</strong> ${escapeHTML(ukol)}<br><br>
+        <strong class="accent-text">Výstup:</strong> ${escapeHTML(vystup)}
+      `;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+
+    function copyPrompt() {
+      const el = document.getElementById('finalPrompt');
+      const btn = document.getElementById('copyBtn');
+
+      // Build clean plaintext from current sandwich values
+      const r = document.getElementById('p1').value.trim() || 'Jsi zedník.';
+      const u = document.getElementById('p2').value.trim() || 'Vytvoř mi návrh, jak efektivně betonovat 20m vysokou zeď.';
+      const s = document.getElementById('p3').value.trim() || 'Výstup strukturovaně v odrážkách.';
+
+      const text = `Role: ${r}\n\nÚkol: ${u}\n\nVýstup: ${s}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.innerText;
+        btn.innerText = '✅ ZKOPÍROVÁNO';
+        setTimeout(() => { btn.innerText = old; }, 2000);
+      });
+    }
+
+    // Kalkulačka
+    function calc() {
+      const h = Number(document.getElementById('hIn').value || 0);
+      document.getElementById('res').innerText = ((h * 52) / 24).toFixed(1);
+    }
+
+    // Odeslání a přechod do AI Arsenalu
+    function sendMailAndGoArsenal() {
+      const p = document.getElementById('vIn').value || '';
+      window.location.href = `mailto:Jiri1.Vlasak@t-mobile.cz?subject=AI_WORKSHOP_VIDEO&body=${encodeURIComponent(p)}`;
+      setTimeout(() => nav(45), 1500);
+    }
+
+    // Typewriter Effect
+    let typewriterStarted = false;
+
+    function startTypewriter() {
+      if (typewriterStarted) return;
+      typewriterStarted = true;
+
+      const msg = '> Systémové hlášení: Jirka vytvořil tento web za 20 minut v úzké kooperaci s AI, VS Codem a GitHubem. Budoucnost patří těm, kteří ji řídí...';
+      let i = 0;
+      const el = document.getElementById('authorMsg');
+      el.innerHTML = '';
+
+      function type() {
+        if (i < msg.length) {
+          el.innerHTML += msg.charAt(i);
+          i++;
+          setTimeout(type, 40);
+        }
+      }
+
+      type();
+    }
+
+
+    // Image Prompt Generator
+    function updateImagePrompt() {
+      const motiv = document.getElementById('imgMotiv').value;
+      const detail = document.getElementById('imgDetail').value.trim();
+      const styl = document.getElementById('imgStyl').value;
+      const el = document.getElementById('imagePrompt');
+
+      if (!motiv) {
+        el.innerHTML = '<span style="opacity:0.4">Nejdříve vyber motiv výše...</span>';
+        return;
+      }
+
+      const detailPart = detail ? `, ${detail}` : '';
+      const prompt = `${motiv}${detailPart}, ${styl}, vysoká kvalita, detailní`;
+      el.textContent = prompt;
+    }
+
+    function copyImagePrompt() {
+      const el = document.getElementById('imagePrompt');
+      const btn = document.getElementById('imgCopyBtn');
+      const text = el.textContent;
+
+      if (text.includes('Nejdříve vyber')) return;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.innerText;
+        btn.innerText = '✅ ZKOPÍROVÁNO';
+        setTimeout(() => { btn.innerText = old; }, 2000);
+      });
+    }
+    // Generátor emailu - předpřipravený obsah
+    function generateEmail() {
+      const btn = document.getElementById('genBtn');
+      const loading = document.getElementById('emailLoading');
+      const result = document.getElementById('emailResult');
+      const calmEl = document.getElementById('calmReply');
+
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      loading.style.display = 'block';
+      result.style.display = 'none';
+
+      setTimeout(() => {
+        calmEl.textContent = `Dobrý den,
+
+děkuji za vaši odpověď. S jejím obsahem však nemohu souhlasit.
+
+Záruční lhůta dle občanského zákoníku (§ 2165) činí 24 měsíců od převzetí zboží, nikoli 3 měsíce, jak uvádíte. Vaše interní podmínky nemohou zákonná práva spotřebitele omezit. Závadu jsem navíc nahlásil v této lhůtě, reklamaci tedy považuji za oprávněnou.
+
+Žádám vás o písemné stanovisko do 5 pracovních dnů. Pokud nedojde k nápravě, obrátím se na Českou obchodní inspekci a využiji možnosti mimosoudního řešení sporu.
+
+Věřím, že situaci vyřešíme bez zbytečné eskalace.
+
+S pozdravem,
+Martin Dvořák`;
+
+        loading.style.display = 'none';
+        result.style.display = 'block';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }, 1800);
+    }
+  </script>
+</body>
+</html>
